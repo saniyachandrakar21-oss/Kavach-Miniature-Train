@@ -7,6 +7,7 @@ Two toy trains run on a curved track. Each train works out where it is on the tr
 This was an undergraduate project (UGP) built by a team. It is a prototype, tried on a small track with two trains. It is not a real safety system.
 
 ---
+<img width="1272" height="1487" alt="1000143290" src="https://github.com/user-attachments/assets/5e2c51d5-f23b-4b29-a76d-5eb3f7f0433e" />
 
 ## Why we built it
 
@@ -41,6 +42,8 @@ flowchart LR
 ```
 
 ---
+<img width="1272" height="1487" alt="1000143290" src="https://github.com/user-attachments/assets/1b099518-4d45-4bcd-b404-4fdfef189e33" />
+
 
 ## Materials list
 
@@ -160,6 +163,7 @@ We have not included raw test logs or measurements in this repository. The firmw
 ---
 
 ## Running the code
+<img width="1600" height="796" alt="image" src="https://github.com/user-attachments/assets/2bb655e0-d023-4316-9cf3-7103cf30e391" />
 
 You can run the dashboard code and the offline checks without any hardware.
 
@@ -238,9 +242,9 @@ kavach-miniature-train/
 
 - Saniya Chandrakar
 - P. Niharika
-- *(add your name and any other team members here)*
+- Kuldeep Turkar
 
-**Guidance:** Prof. Raghavendra Kumar Choudhary. **Supervisor:** Dr. Anubhav Kumar.
+**Guidance:** Prof. Raghavendra Kumar Choudhary.
 
 ## License
 
