@@ -193,7 +193,7 @@ class KavachHardwareState:
         }
 
     def _init_csv_logger(self) -> None:
-        ts = datetime.now().strftime("%Y%m%d_%H%M%S")  # noqa: DTZ005 (local time on purpose)
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
         self.log_file_path = LOGS_DIR / f"kavach_hw_{ts}.csv"
         self._csv_fp = open(self.log_file_path, "w", newline="", encoding="utf-8")  # noqa: SIM115
         self._csv_writer = csv.writer(self._csv_fp)
@@ -204,7 +204,7 @@ class KavachHardwareState:
         ])
 
     def _push_log(self, tid: str, level: str, msg: str) -> None:
-        entry = {"ts": datetime.now().strftime("%H:%M:%S"), "level": level, "msg": msg}  # noqa: DTZ005
+        entry = {"ts": datetime.now().strftime("%H:%M:%S"), "level": level, "msg": msg}
         target = self.logs_t1 if tid == "1" else self.logs_t2
         target.insert(0, entry)
         if len(target) > 40:
@@ -236,7 +236,7 @@ class KavachHardwareState:
         if not self._csv_writer:
             return
         self._csv_writer.writerow([
-            datetime.now().isoformat(timespec="milliseconds"),  # noqa: DTZ005
+            datetime.now().isoformat(timespec="milliseconds"),
             tid, t["uptime_ms"], t["track_id"], t.get("dir", 1), t.get("rfid_tag", 0),
             t.get("pos_cm", 0), t.get("speed_cms", 0), t.get("yaw_dps", 0),
             t.get("servo_deg", 90), t.get("us_cm", -1), t.get("gap_safe_cm", 999),

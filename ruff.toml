@@ -1,0 +1,3 @@
+# Keep lint results the same on every machine and every ruff version.
+[lint]
+select = ["E7", "E9", "F"]

@@ -230,6 +230,7 @@ kavach-miniature-train/
 ├── setup.sh, setup.bat       # one-step set-up
 ├── start_dashboard.sh, start_dashboard.bat
 ├── requirements.txt
+├── ruff.toml                 # lint settings
 └── .github/workflows/ci.yml  # runs lint and the offline checks on GitHub
 ```
 
