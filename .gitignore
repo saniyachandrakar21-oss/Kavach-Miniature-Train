@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.ruff_cache/
+.pytest_cache/
+
+# PlatformIO / C++ build artifacts
+.pio/
+firmware/.pio/
+firmware/.vscode/.browse.c_cpp.db*
+firmware/.vscode/c_cpp_properties.json
+firmware/.vscode/launch.json
+firmware/.vscode/ipch
+
+# Runtime telemetry CSV logs
+dashboard/logs/*.csv
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.swp

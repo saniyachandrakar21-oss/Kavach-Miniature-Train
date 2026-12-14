@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAVACH Hardware Monitor</title>
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #0A0A0A;
+    --border: #262626;
+    --text: #F5F5F5;
+    --dim: #A3A3A3;
+    --muted: #666666;
+    --ok: #22C55E;
+    --warn: #F59E0B;
+    --bad: #EF4444;
+    --t1: #3B82F6;
+    --t2: #06B6D4;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* Top Bar */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Auto-Connect Switch */
+  .switch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch-wrap input {
+    accent-color: var(--ok);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  button {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
+  button:hover { border-color: var(--dim); }
+
+  button.estop {
+    background: #7F1D1D;
+    border-color: var(--bad);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  button.release {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  button.mini {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  button.mini.active {
+    border-color: var(--text);
+    background: #1F1F1F;
+  }
+
+  .wrap {
+    padding: 14px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+
+  /* Connection Status Bar */
+  .conn-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .conn-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .conn-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+  }
+
+  .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  .sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .bad { color: var(--bad); }
+  .dim { color: var(--dim); }
+
+  /* Separate Track Safety Status Box */
+  .safety-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .safety-box.safe { border-left: 4px solid var(--ok); }
+  .safety-box.warn { border-left: 4px solid var(--warn); }
+  .safety-box.danger { border-left: 4px solid var(--bad); }
+
+  .safety-headline {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .safety-detail {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+
+  /* Minimal Two-Dot Movement Strip (No Track Image, No Graph) */
+  .dots-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+  }
+
+  .lane-row {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .lane-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  .lane-line {
+    position: relative;
+    height: 28px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .train-dot {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: none;
+  }
+
+  .train-dot.t1 { background: var(--t1); }
+  .train-dot.t2 { background: var(--t2); }
+  .train-dot.braking { background: var(--bad); }
+
+  .train-dot span {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* Two-Column Train Panels */
+  .trains-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 900px) {
+    .trains-grid { grid-template-columns: 1fr; }
+  }
+
+  .train-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .train-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .train-title {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .health-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+  }
+
+  .health-badge.ok { border-color: var(--ok); color: var(--ok); }
+  .health-badge.bad { border-color: var(--bad); color: var(--bad); }
+
+  .quick-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  th {
+    text-align: left;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 6px 0;
+    border-bottom: 1px solid #161616;
+  }
+
+  td:last-child, th:last-child { text-align: right; }
+
+  .log-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    height: 140px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .log-row {
+    display: grid;
+    grid-template-columns: 62px 42px 1fr;
+    gap: 6px;
+    padding: 2px 0;
+    border-bottom: 1px solid #141414;
+  }
+
+  .throttle-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .throttle-bar input {
+    width: 130px;
+    accent-color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">KAVACH // HARDWARE MONITOR</div>
+  <div class="controls">
+    <label class="switch-wrap">
+      <input id="autoSwitch" type="checkbox" checked onchange="toggleAutoConnect(this.checked)">
+      <span>AUTO SCAN &amp; CONNECT</span>
+    </label>
+    <div class="throttle-bar">
+      <span class="dim">SPEED</span>
+      <input id="throttle" type="range" min="0" max="100" value="55" oninput="document.getElementById('throttleTxt').textContent=this.value+'%'" onchange="sendCmd({cmd:'THROTTLE', val:parseInt(this.value,10)})">
+      <span id="throttleTxt">55%</span>
+    </div>
+    <button onclick="sendCmd({cmd:'RESET'})">RESET POS</button>
+    <a href="/api/logs/latest" style="text-decoration:none;"><button type="button">CSV LOG</button></a>
+    <button class="release" onclick="sendCmd({cmd:'RELEASE'})">RELEASE BRAKE</button>
+    <button class="estop" onclick="sendCmd({cmd:'ESTOP'})">EMERGENCY STOP</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 1. CONNECTION STATUS BAR -->
+  <section class="conn-bar">
+    <div class="conn-box">
+      <div class="lbl">Overall Network</div>
+      <div id="cAll" class="val bad">NOT ALL CONNECTED</div>
+      <div id="cUsbMsg" class="sub">Scanning USB...</div>
+    </div>
+    <div class="conn-box">
+      <div class="lbl">Gateway (USB ESP32)</div>
+      <div id="cGw" class="val bad">DISCONNECTED</div>
+      <div id="cGwSub" class="sub">Port: —</div>
+    </div>
+    <div class="conn-box">
+      <div class="lbl">Train 1 (Train A)</div>
+      <div id="cT1" class="val bad">DISCONNECTED</div>
+      <div id="cT1Sub" class="sub">No packets</div>
+    </div>
+    <div class="conn-box">
+      <div class="lbl">Train 2 (Train B)</div>
+      <div id="cT2" class="val bad">DISCONNECTED</div>
+      <div id="cT2Sub" class="sub">No packets</div>
+    </div>
+    <div class="conn-box">
+      <div class="lbl">Train 1 ↔ Train 2</div>
+      <div id="cPeer" class="val bad">DISCONNECTED</div>
+      <div id="cPeerSub" class="sub">ESP-NOW Ch 1</div>
+    </div>
+  </section>
+
+  <!-- 2. SEPARATE TRACK SAFETY & DISTANCE BOX -->
+  <section id="safetyBox" class="safety-box">
+    <div>
+      <div class="lbl">Track Collision Status</div>
+      <div id="safetyHead" class="safety-headline dim">WAITING FOR BOTH TRAINS</div>
+      <div id="safetyDetail" class="safety-detail">Connect Gateway and power on Train 1 &amp; Train 2</div>
+    </div>
+    <div style="text-align:right; font-family:var(--mono); font-size:12px;">
+      <div class="lbl">Gateway TX</div>
+      <div id="gwTxInfo" class="dim">OK: 0 | FAIL: 0</div>
+    </div>
+  </section>
+
+  <!-- 3. TWO MOVING DOTS ONLY (TRACK A & TRACK B) -->
+  <section class="dots-box">
+    <div class="lbl">Live Train Positions (0 cm → 300 cm)</div>
+    <div class="lane-row">
+      <div class="lane-name">TRACK A</div>
+      <div class="lane-line">
+        <div id="dot1A" class="train-dot t1"><span>T1</span></div>
+        <div id="dot2A" class="train-dot t2"><span>T2</span></div>
+      </div>
+    </div>
+    <div class="lane-row">
+      <div class="lane-name">TRACK B</div>
+      <div class="lane-line">
+        <div id="dot1B" class="train-dot t1"><span>T1</span></div>
+        <div id="dot2B" class="train-dot t2"><span>T2</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. TRAIN 1 & TRAIN 2 SENSOR WORKING + HEALTH + INDIVIDUAL LOGS -->
+  <section class="trains-grid">
+    <!-- TRAIN 1 (TRAIN A) -->
+    <div class="train-panel">
+      <div class="train-top">
+        <div class="train-title">
+          <span class="dot-swatch" style="background:var(--t1);"></span>
+          TRAIN 1 (TRAIN A)
+        </div>
+        <div id="t1Health" class="health-badge bad">OFFLINE</div>
+      </div>
+
+      <div class="quick-bar">
+        <span>TRACK: <strong id="t1Track" style="color:var(--text);">TRACK A</strong></span>
+        <div>
+          <button id="t1TrkA" class="mini" onclick="sendCmd({cmd:'SET_TRACK', train_id:1, track_id:1})">TRK A</button>
+          <button id="t1TrkB" class="mini" onclick="sendCmd({cmd:'SET_TRACK', train_id:1, track_id:2})">TRK B</button>
+          <button id="t1Fwd" class="mini" onclick="sendCmd({cmd:'SET_DIR', train_id:1, dir:1})">FWD</button>
+          <button id="t1Rev" class="mini" onclick="sendCmd({cmd:'SET_DIR', train_id:1, dir:-1})">REV</button>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>Sensor / Parameter</th><th>Status</th><th>Live Reading</th></tr></thead>
+        <tbody>
+          <tr><td>MPU-6050 Gyro</td><td id="t1MpuS">—</td><td id="t1MpuV">—</td></tr>
+          <tr><td>AS5600 Wheel Encoder</td><td id="t1AsS">—</td><td id="t1AsV">—</td></tr>
+          <tr><td>RC522 RFID Reader</td><td id="t1RfidS">—</td><td id="t1RfidV">—</td></tr>
+          <tr><td>HC-SR04P Ultrasonic</td><td id="t1UsS">—</td><td id="t1UsV">—</td></tr>
+          <tr><td>NEO-6M GPS</td><td id="t1GpsS">—</td><td id="t1GpsV">—</td></tr>
+          <tr><td>SSD1306 OLED</td><td id="t1OledS">—</td><td id="t1OledV">—</td></tr>
+          <tr><td>Position / Brake</td><td id="t1BrkS">—</td><td id="t1PosV">—</td></tr>
+        </tbody>
+      </table>
+
+      <div>
+        <div class="lbl" style="margin-bottom:5px;">Train 1 Log</div>
+        <div id="logT1" class="log-box"></div>
+      </div>
+    </div>
+
+    <!-- TRAIN 2 (TRAIN B) -->
+    <div class="train-panel">
+      <div class="train-top">
+        <div class="train-title">
+          <span class="dot-swatch" style="background:var(--t2);"></span>
+          TRAIN 2 (TRAIN B)
+        </div>
+        <div id="t2Health" class="health-badge bad">OFFLINE</div>
+      </div>
+
+      <div class="quick-bar">
+        <span>TRACK: <strong id="t2Track" style="color:var(--text);">TRACK A</strong></span>
+        <div>
+          <button id="t2TrkA" class="mini" onclick="sendCmd({cmd:'SET_TRACK', train_id:2, track_id:1})">TRK A</button>
+          <button id="t2TrkB" class="mini" onclick="sendCmd({cmd:'SET_TRACK', train_id:2, track_id:2})">TRK B</button>
+          <button id="t2Fwd" class="mini" onclick="sendCmd({cmd:'SET_DIR', train_id:2, dir:1})">FWD</button>
+          <button id="t2Rev" class="mini" onclick="sendCmd({cmd:'SET_DIR', train_id:2, dir:-1})">REV</button>
+        </div>
+      </div>
+
+      <table>
+        <thead><tr><th>Sensor / Parameter</th><th>Status</th><th>Live Reading</th></tr></thead>
+        <tbody>
+          <tr><td>MPU-6050 Gyro</td><td id="t2MpuS">—</td><td id="t2MpuV">—</td></tr>
+          <tr><td>AS5600 Wheel Encoder</td><td id="t2AsS">—</td><td id="t2AsV">—</td></tr>
+          <tr><td>RC522 RFID Reader</td><td id="t2RfidS">—</td><td id="t2RfidV">—</td></tr>
+          <tr><td>HC-SR04P Ultrasonic</td><td id="t2UsS">—</td><td id="t2UsV">—</td></tr>
+          <tr><td>NEO-6M GPS</td><td id="t2GpsS">—</td><td id="t2GpsV">—</td></tr>
+          <tr><td>SSD1306 OLED</td><td id="t2OledS">—</td><td id="t2OledV">—</td></tr>
+          <tr><td>Position / Brake</td><td id="t2BrkS">—</td><td id="t2PosV">—</td></tr>
+        </tbody>
+      </table>
+
+      <div>
+        <div class="lbl" style="margin-bottom:5px;">Train 2 Log</div>
+        <div id="logT2" class="log-box"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+let ws = null;
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onmessage = (ev) => render(JSON.parse(ev.data));
+  ws.onclose = () => setTimeout(connectWS, 1500);
+}
+
+async function toggleAutoConnect(enabled) {
+  await fetch('/api/autoconnect', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled })
+  });
+}
+
+function sendCmd(payload) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(payload));
+  } else {
+    fetch('/api/command', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
+}
+
+function setStatusCell(id, active) {
+  const el = document.getElementById(id);
+  el.textContent = active ? 'ACTIVE' : 'INACTIVE';
+  el.className = active ? 'ok' : 'bad';
+}
+
+function renderTrain(p, t) {
+  const badge = document.getElementById(`${p}Health`);
+  if (!t.online) {
+    badge.textContent = 'OFFLINE';
+    badge.className = 'health-badge bad';
+  } else if (t.healthy) {
+    badge.textContent = 'HEALTHY';
+    badge.className = 'health-badge ok';
+  } else {
+    badge.textContent = 'CHECK SENSORS';
+    badge.className = 'health-badge bad';
+  }
+
+  document.getElementById(`${p}Track`).textContent = `${t.track_name} (${t.dir >= 0 ? 'FWD' : 'REV'})`;
+  document.getElementById(`${p}TrkA`).className = t.track_id === 1 ? 'mini active' : 'mini';
+  document.getElementById(`${p}TrkB`).className = t.track_id === 2 ? 'mini active' : 'mini';
+  document.getElementById(`${p}Fwd`).className  = t.dir >= 0 ? 'mini active' : 'mini';
+  document.getElementById(`${p}Rev`).className  = t.dir < 0 ? 'mini active' : 'mini';
+
+  const s = t.sensors;
+  setStatusCell(`${p}MpuS`,  t.online && s.mpu6050);
+  setStatusCell(`${p}AsS`,   t.online && s.as5600);
+  setStatusCell(`${p}RfidS`, t.online && s.rc522);
+  setStatusCell(`${p}UsS`,   t.online && s.hcsr04p);
+  setStatusCell(`${p}GpsS`,  t.online && s.gps);
+  setStatusCell(`${p}OledS`, t.online && s.oled);
+
+  document.getElementById(`${p}MpuV`).textContent  = t.online ? `${t.yaw_dps.toFixed(1)}°/s (SG90 ${t.servo_deg.toFixed(0)}°)` : '—';
+  document.getElementById(`${p}AsV`).textContent   = t.online ? `${t.speed_cms.toFixed(1)} cm/s (AGC ${t.as5600_agc})` : '—';
+  document.getElementById(`${p}RfidV`).textContent = t.online ? `TAG #${t.rfid_tag}` : '—';
+  document.getElementById(`${p}UsV`).textContent   = t.online ? (t.us_cm > 0 ? `${t.us_cm.toFixed(1)} cm` : 'NO ECHO') : '—';
+  document.getElementById(`${p}GpsV`).textContent  = t.online ? (t.gps_fix ? 'FIX' : 'NO FIX (FTSP OK)') : '—';
+  document.getElementById(`${p}OledV`).textContent = t.online ? (s.oled ? '0x3C OK' : 'MISSING') : '—';
+
+  const brkEl = document.getElementById(`${p}BrkS`);
+  brkEl.textContent = t.online ? t.brake_label : '—';
+  brkEl.className = !t.online ? 'dim' : (t.brake_reason === 0 ? 'ok' : 'bad');
+  document.getElementById(`${p}PosV`).textContent = t.online ? `${t.pos_cm.toFixed(1)} cm` : '—';
+}
+
+function updateDot(dotAId, dotBId, t, label) {
+  const dA = document.getElementById(dotAId);
+  const dB = document.getElementById(dotBId);
+  const pct = Math.max(2, Math.min(98, (t.pos_cm / 300.0) * 100));
+  const cls = `train-dot ${label === 'T1' ? 't1' : 't2'}${t.brake_reason ? ' braking' : ''}`;
+
+  if (t.online && t.track_id === 1) {
+    dA.style.display = 'block';
+    dA.style.left = `${pct}%`;
+    dA.className = cls;
+    dB.style.display = 'none';
+  } else if (t.online && t.track_id === 2) {
+    dB.style.display = 'block';
+    dB.style.left = `${pct}%`;
+    dB.className = cls;
+    dA.style.display = 'none';
+  } else {
+    dA.style.display = 'none';
+    dB.style.display = 'none';
+  }
+}
+
+function renderLogs(elId, rows) {
+  const el = document.getElementById(elId);
+  if (!rows.length) {
+    el.innerHTML = '<div class="dim">No events yet.</div>';
+    return;
+  }
+  el.innerHTML = rows.map(r => {
+    const cls = r.level === 'CRIT' ? 'bad' : (r.level === 'OK' ? 'ok' : 'dim');
+    return `<div class="log-row"><span class="dim">${r.ts}</span><span class="${cls}">${r.level}</span><span>${r.msg}</span></div>`;
+  }).join('');
+}
+
+function render(s) {
+  document.getElementById('autoSwitch').checked = s.auto_connect;
+
+  // Connection boxes
+  const cAll = document.getElementById('cAll');
+  cAll.textContent = s.all_connected ? 'ALL CONNECTED' : 'PARTIAL / WAITING';
+  cAll.className = s.all_connected ? 'val ok' : 'val warn';
+  document.getElementById('cUsbMsg').textContent = s.serial_status_msg;
+
+  const cGw = document.getElementById('cGw');
+  cGw.textContent = s.gateway_alive ? 'CONNECTED' : (s.gateway_usb_connected ? 'USB OK (NO HB)' : 'DISCONNECTED');
+  cGw.className = s.gateway_alive ? 'val ok' : (s.gateway_usb_connected ? 'val warn' : 'val bad');
+  document.getElementById('cGwSub').textContent = s.serial_port ? `${s.serial_port} | ${s.gateway_mac}` : 'Port: —';
+
+  const t1 = s.trains['1'], t2 = s.trains['2'];
+  const cT1 = document.getElementById('cT1');
+  cT1.textContent = t1.online ? 'CONNECTED' : 'DISCONNECTED';
+  cT1.className = t1.online ? 'val ok' : 'val bad';
+  document.getElementById('cT1Sub').textContent = t1.online ? `Up ${Math.floor(t1.uptime_ms/1000)}s | ${t1.track_name}` : 'No ESP-NOW packets';
+
+  const cT2 = document.getElementById('cT2');
+  cT2.textContent = t2.online ? 'CONNECTED' : 'DISCONNECTED';
+  cT2.className = t2.online ? 'val ok' : 'val bad';
+  document.getElementById('cT2Sub').textContent = t2.online ? `Up ${Math.floor(t2.uptime_ms/1000)}s | ${t2.track_name}` : 'No ESP-NOW packets';
+
+  const cPeer = document.getElementById('cPeer');
+  cPeer.textContent = s.peer_link_ok ? 'CONNECTED' : 'DISCONNECTED';
+  cPeer.className = s.peer_link_ok ? 'val ok' : 'val bad';
+
+  document.getElementById('gwTxInfo').textContent = `OK: ${s.gateway_tx_ok} | FAIL: ${s.gateway_tx_fail}`;
+
+  // Track Safety Box
+  const sb = document.getElementById('safetyBox');
+  const sh = document.getElementById('safetyHead');
+  sh.textContent = s.track_status.headline;
+  document.getElementById('safetyDetail').textContent = s.track_status.detail;
+  if (s.track_status.code === 'SAFE_DIFF') {
+    sb.className = 'safety-box safe';
+    sh.className = 'safety-headline ok';
+  } else if (s.track_status.code === 'DANGER_SAME') {
+    sb.className = 'safety-box danger';
+    sh.className = 'safety-headline bad';
+  } else if (s.track_status.code === 'WARN_SAME') {
+    sb.className = 'safety-box warn';
+    sh.className = 'safety-headline warn';
+  } else {
+    sb.className = 'safety-box';
+    sh.className = 'safety-headline dim';
+  }
+
+  // Two moving dots
+  updateDot('dot1A', 'dot1B', t1, 'T1');
+  updateDot('dot2A', 'dot2B', t2, 'T2');
+
+  // Per-train sensor tables & separate logs
+  renderTrain('t1', t1);
+  renderTrain('t2', t2);
+  renderLogs('logT1', s.logs_t1);
+  renderLogs('logT2', s.logs_t2);
+}
+
+connectWS();
+</script>
+</body>
+</html>
