@@ -7,7 +7,7 @@ Two toy trains run on a curved track. Each train works out where it is on the tr
 This was an undergraduate project (UGP) built by a team. It is a prototype, tried on a small track with two trains. It is not a real safety system.
 
 ---
-<img width="1272" height="1487" alt="1000143290" src="https://github.com/user-attachments/assets/5e2c51d5-f23b-4b29-a76d-5eb3f7f0433e" />
+<img width="700" height="500" alt="1000143290" src="https://github.com/user-attachments/assets/5e2c51d5-f23b-4b29-a76d-5eb3f7f0433e" />
 
 ## Why we built it
 
@@ -32,45 +32,36 @@ If the two trains are on different parallel tracks, both keep running normally.
 
 A third ESP32 (the gateway) plugs into the laptop by USB and passes everything to the dashboard.
 
-```mermaid
-flowchart LR
-    TA["Train A<br/>ESP32 + sensors"] <-->|ESP-NOW, every 50 ms| TB["Train B<br/>ESP32 + sensors"]
-    TA <--> GW["Gateway ESP32<br/>(plugged into laptop)"]
-    TB <--> GW
-    GW -->|USB serial| PC["Laptop dashboard"]
-    PC -->|stop, throttle, track, direction| GW
-```
+<img width="700" height="500" alt="image" src="https://github.com/user-attachments/assets/6c89a1be-556f-4f84-9498-67d25d0f4a02" />
 
----
-<img width="1272" height="1487" alt="1000143290" src="https://github.com/user-attachments/assets/1b099518-4d45-4bcd-b404-4fdfef189e33" />
+
 
 
 ## Materials list
 
-All the parts below are available from [Robu.in](https://robu.in). The two plastic battery toy trains and the curved track were bought from a local market and are not in this list.
-
 | # | Item | Qty | What it does |
 |---|---|---|---|
-| 1 | [ESP32-WROOM-32E / 32D board](https://robu.in/product/esp32-wroom-32e-development-board-module-for-arduino/) | 3 | The brain. Two go on the trains; the third plugs into the laptop as the gateway. |
-| 2 | [HC-SR04P 3.3 V ultrasonic sensor](https://robu.in/product/hs-sr04p-ultrasonic-module/) | 2 | Measures the distance to the train ahead using sound. The 3.3 V version is safe for the ESP32. |
-| 3 | [TowerPro SG90 Micro Servo (180°)](https://robu.in/product/towerpro-sg90-9gm-1-2kg-180-degree-rotation-servo-motor-good-quality/) | 2 | Turns the ultrasonic sensor left or right so it points along the curve. |
-| 4 | [SG90 Servo Mount Bracket](https://robu.in/product/towerpro-sg90-9gm-1-2kg-180-degree-rotation-servo-motor-good-quality/) | 1 pack (2) | Holds the servo on the front of the train. |
-| 5 | [MPU-6050 3-Axis Gyro + Accelerometer](https://robu.in/product/mpu-6050-gyro-sensor-2-accelerometer/) | 2 | Gyro. Tells the ESP32 how fast the train is turning. |
-| 6 | [AS5600 Magnetic Wheel Encoder](https://robu.in/product/magnetic-encoder-sensor-module-as5600/) | 2 | Reads a small magnet on the wheel axle to count wheel turns (distance and speed). |
-| 7 | [RC522 13.56 MHz RFID Reader Module](https://robu.in/product/rc522-rfid-card-reader-module-13-56mhz/) | 2 | Mounted under the train. Reads the RFID tags on the track. |
-| 8 | [NTAG213 13.56 MHz RFID Sticker Tags](https://robu.in/product/13-56-mhz-ntag213-144byte-sticker-nfc-tag/) | 12 | Stickers on the track sleepers every 25 cm. Each one holds a track ID and its place on the track. |
-| 9 | [u-blox NEO-6M GPS Module](https://robu.in/product/ublox-neo-6m-gps-module/) | 2 | Satellite location for outdoor use. Fitted on the trains but not used for braking; it has no signal indoors. |
-| 10 | [TB6612FNG Dual DC Motor Driver](https://robu.in/product/motor-driver-tb6612fng-module-performance-ultra-small-volume-3-pi-matching-performance-ultra-l298n/) | 2 | Drives the train motor and does the short-brake. |
-| 11 | [0.96-Inch SSD1306 I2C OLED Display](https://robu.in/product/0-96-inch-ssd1306-white-oled-display-module/) | 2 | Small screen on each train showing track, position, gap and brake state. |
-| 12 | [3.3V–5V Active Buzzer Module](https://robu.in/product/5v-active-alarm-buzzer-module-arduino/) | 2 | Beeps when the brake is applied. |
-| 13 | [LM2596S DC-DC Step-Down Converter](https://robu.in/product/lm2596s-dc-dc-buck-converter-power-supply/) | 2 | Steps the 7.4 V battery down to about 5 V for the ESP32, servo and GPS. |
-| 14 | [Samsung INR18650-25R 2500mAh Battery](https://robu.in/product/samsung-inr18650-25r-2500mah-li-ion-battery/) | 4 cells | Two cells per train, in series, give 7.4 V. |
-| 15 | [2-Cell 18650 Holder with ON/OFF Switch](https://robu.in/product/18650-x-2-battery-holder-with-cover-and-on-off-switch/) | 2 | Holds the two cells and has an ON/OFF switch. |
-| 16 | [1000 uF 25V Electrolytic Capacitor Pack](https://robu.in/product/1000uf-25v-electrolytic-capacitor-dip-pack-of-5/) | 1 pack (5) | Goes across the motor driver's power pins to absorb spikes when the motor brakes. |
-| 17 | [Breadboards (MB102 / mini) and jumper wires](https://robu.in/product/mb102-830-points-solderless-prototype-breadboard-power-supply-module-140-jumper-wires-arduino-diy-starter-kit/) | 1 set | For connecting the parts together. |
-| 18 | [USB to Micro-USB Data Sync Cable (1m)](https://robu.in/product/usb-to-micro-usb-cable-wire-1m-for-nodemcu/) | 3 | For uploading code, and for the gateway's link to the laptop. |
+| 1 | ESP32-WROOM-32E / 32D board | 3 | The brain. Two go on the trains; the third plugs into the laptop as the gateway. |
+| 2 | HC-SR04P 3.3 V ultrasonic sensor | 2 | Measures the distance to the train ahead using sound. The 3.3 V version is safe for the ESP32. |
+| 3 | TowerPro SG90 Micro Servo (180°) | 2 | Turns the ultrasonic sensor left or right so it points along the curve. |
+| 4 | SG90 Servo Mount Bracket | 1 pack (2) | Holds the servo on the front of the train. |
+| 5 | MPU-6050 3-Axis Gyro + Accelerometer | 2 | Gyro. Tells the ESP32 how fast the train is turning. |
+| 6 | AS5600 Magnetic Wheel Encoder | 2 | Reads a small magnet on the wheel axle to count wheel turns (distance and speed). |
+| 7 | RC522 13.56 MHz RFID Reader Module | 2 | Mounted under the train. Reads the RFID tags on the track. |
+| 8 | NTAG213 13.56 MHz RFID Sticker Tags| 12 | Stickers on the track sleepers every 25 cm. Each one holds a track ID and its place on the track. |
+| 9 | u-blox NEO-6M GPS Module | 2 | Satellite location for outdoor use. Fitted on the trains but not used for braking; it has no signal indoors. |
+| 10 | TB6612FNG Dual DC Motor Driver | 2 | Drives the train motor and does the short-brake. |
+| 11 | 0.96-Inch SSD1306 I2C OLED Display | 2 | Small screen on each train showing track, position, gap and brake state. |
+| 12 | 3.3V–5V Active Buzzer Module | 2 | Beeps when the brake is applied. |
+| 13 | LM2596S DC-DC Step-Down Converter | 2 | Steps the 7.4 V battery down to about 5 V for the ESP32, servo and GPS. |
+| 14 | Samsung INR18650-25R 2500mAh Battery | 4 cells | Two cells per train, in series, give 7.4 V. |
+| 15 | 2-Cell 18650 Holder with ON/OFF Switch | 2 | Holds the two cells and has an ON/OFF switch. |
+| 16 | 1000 uF 25V Electrolytic Capacitor Pack | 1 pack (5) | Goes across the motor driver's power pins to absorb spikes when the motor brakes. |
+| 17 | Breadboards (MB102 / mini) and jumper wires | 1 set | For connecting the parts together. |
+| 18 | USB to Micro-USB Data Sync Cable (1m) | 3 | For uploading code, and for the gateway's link to the laptop. |
 
 Wiring, pin numbers and power layout are in [docs/wiring.md](docs/wiring.md).
+<img width="700" height="500" alt="1000134744" src="https://github.com/user-attachments/assets/f41c1d23-6484-4801-884b-18c989ce6d93" />
 
 ---
 
